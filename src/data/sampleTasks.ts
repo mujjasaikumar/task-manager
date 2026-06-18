@@ -68,10 +68,10 @@ const monthlyTitles: Array<[string, number, TaskPartial]> = [
 
 const monthly: Task[] = monthlyTitles.map(([title, month, extra]) =>
   make({
+    ...extra,
     title,
     category: "MONTHLY",
     month,
-    ...extra,
     completedAt: extra.status === "COMPLETED" ? iso(daysAgo(5)) : undefined,
   }),
 );
@@ -102,12 +102,12 @@ const dailyTitles: Array<[string, number, TaskPartial]> = [
 const daily: Task[] = dailyTitles.map(([title, offset, extra]) => {
   const d = daysAgo(offset);
   return make({
+    ...extra,
     title,
     category: "DAILY",
     dueDate: dayISO(d),
     createdAt: iso(d),
     completedAt: extra.status === "COMPLETED" ? iso(d) : undefined,
-    ...extra,
   });
 });
 
