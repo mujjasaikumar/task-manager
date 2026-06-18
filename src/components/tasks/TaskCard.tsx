@@ -62,6 +62,12 @@ export function TaskCard({ task }: { task: Task }) {
                 {format(new Date(task.dueDate), "MMM d, yyyy")}
               </span>
             )}
+            {parent && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-primary">
+                <Link2 className="h-3 w-3" />
+                {parent.title}
+              </span>
+            )}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
