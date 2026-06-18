@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as YearlyRouteImport } from './routes/yearly'
+import { Route as WeeklyRouteImport } from './routes/weekly'
 import { Route as MustDoRouteImport } from './routes/must-do'
 import { Route as MonthlyRouteImport } from './routes/monthly'
 import { Route as DailyRouteImport } from './routes/daily'
@@ -18,6 +19,11 @@ import { Route as IndexRouteImport } from './routes/index'
 const YearlyRoute = YearlyRouteImport.update({
   id: '/yearly',
   path: '/yearly',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WeeklyRoute = WeeklyRouteImport.update({
+  id: '/weekly',
+  path: '/weekly',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MustDoRoute = MustDoRouteImport.update({
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/daily': typeof DailyRoute
   '/monthly': typeof MonthlyRoute
   '/must-do': typeof MustDoRoute
+  '/weekly': typeof WeeklyRoute
   '/yearly': typeof YearlyRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/daily': typeof DailyRoute
   '/monthly': typeof MonthlyRoute
   '/must-do': typeof MustDoRoute
+  '/weekly': typeof WeeklyRoute
   '/yearly': typeof YearlyRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,22 @@ export interface FileRoutesById {
   '/daily': typeof DailyRoute
   '/monthly': typeof MonthlyRoute
   '/must-do': typeof MustDoRoute
+  '/weekly': typeof WeeklyRoute
   '/yearly': typeof YearlyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/daily' | '/monthly' | '/must-do' | '/yearly'
+  fullPaths: '/' | '/daily' | '/monthly' | '/must-do' | '/weekly' | '/yearly'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/daily' | '/monthly' | '/must-do' | '/yearly'
-  id: '__root__' | '/' | '/daily' | '/monthly' | '/must-do' | '/yearly'
+  to: '/' | '/daily' | '/monthly' | '/must-do' | '/weekly' | '/yearly'
+  id:
+    | '__root__'
+    | '/'
+    | '/daily'
+    | '/monthly'
+    | '/must-do'
+    | '/weekly'
+    | '/yearly'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +92,7 @@ export interface RootRouteChildren {
   DailyRoute: typeof DailyRoute
   MonthlyRoute: typeof MonthlyRoute
   MustDoRoute: typeof MustDoRoute
+  WeeklyRoute: typeof WeeklyRoute
   YearlyRoute: typeof YearlyRoute
 }
 
@@ -86,6 +103,13 @@ declare module '@tanstack/react-router' {
       path: '/yearly'
       fullPath: '/yearly'
       preLoaderRoute: typeof YearlyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/weekly': {
+      id: '/weekly'
+      path: '/weekly'
+      fullPath: '/weekly'
+      preLoaderRoute: typeof WeeklyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/must-do': {
@@ -124,6 +148,7 @@ const rootRouteChildren: RootRouteChildren = {
   DailyRoute: DailyRoute,
   MonthlyRoute: MonthlyRoute,
   MustDoRoute: MustDoRoute,
+  WeeklyRoute: WeeklyRoute,
   YearlyRoute: YearlyRoute,
 }
 export const routeTree = rootRouteImport

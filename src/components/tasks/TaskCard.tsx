@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pencil, Trash2, Calendar as CalendarIcon } from "lucide-react";
+import { Pencil, Trash2, Calendar as CalendarIcon, Link2 } from "lucide-react";
 import { format } from "date-fns";
 import type { Task } from "@/types/task";
 import { CATEGORY_LABEL, MONTHS } from "@/types/task";
@@ -11,6 +11,7 @@ import { PriorityBadge } from "@/components/tasks/PriorityBadge";
 import { ConfirmationDialog } from "@/components/common/ConfirmationDialog";
 import { TaskModal } from "@/components/tasks/TaskModal";
 import { useDeleteTask, useToggleComplete } from "@/hooks/useTasks";
+import { useTaskStore } from "@/store/taskStore";
 import { cn } from "@/lib/utils";
 
 export function TaskCard({ task }: { task: Task }) {
@@ -18,6 +19,9 @@ export function TaskCard({ task }: { task: Task }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const toggle = useToggleComplete();
   const del = useDeleteTask();
+  const parent = useTaskStore((s) =>
+    task.parentId ? s.tasks.find((t) => t.id === task.parentId) : undefined,
+  );
 
   const isDone = task.status === "COMPLETED";
 
@@ -56,6 +60,12 @@ export function TaskCard({ task }: { task: Task }) {
               <span className="inline-flex items-center gap-1">
                 <CalendarIcon className="h-3 w-3" />
                 {format(new Date(task.dueDate), "MMM d, yyyy")}
+              </span>
+            )}
+            {parent && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-primary">
+                <Link2 className="h-3 w-3" />
+                {parent.title}
               </span>
             )}
           </div>
