@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   CalendarRange,
   CalendarDays,
+  CalendarClock,
   CheckCircle2,
   Repeat,
   Sparkles,
@@ -27,6 +28,7 @@ const items: Item[] = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Yearly Tasks", url: "/yearly", icon: CheckCircle2, category: "YEARLY" },
   { title: "Monthly Tasks", url: "/monthly", icon: CalendarRange, category: "MONTHLY" },
+  { title: "Weekly Tasks", url: "/weekly", icon: CalendarClock, category: "WEEKLY" },
   { title: "Daily Tasks", url: "/daily", icon: CalendarDays, category: "DAILY" },
   { title: "Must-Do Daily", url: "/must-do", icon: Repeat, category: "MUST_DO_DAILY" },
 ];

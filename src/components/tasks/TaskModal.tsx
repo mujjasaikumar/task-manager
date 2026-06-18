@@ -1,12 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { format } from "date-fns";
+import { format, startOfWeek } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 
 import type { Task, TaskCategory } from "@/types/task";
 import { MONTHS } from "@/types/task";
+import { useTaskStore } from "@/store/taskStore";
 import {
   Dialog,
   DialogContent,
@@ -35,21 +36,28 @@ const schema = z
   .object({
     title: z.string().min(2, "Title is required"),
     description: z.string().optional(),
-    category: z.enum(["YEARLY", "MONTHLY", "DAILY", "MUST_DO_DAILY"]),
+    category: z.enum(["YEARLY", "MONTHLY", "WEEKLY", "DAILY", "MUST_DO_DAILY"]),
     priority: z.enum(["HIGH", "MEDIUM", "LOW"]),
     year: z.number().int().min(2000).max(2100),
     month: z.number().int().min(1).max(12).optional(),
+    weekStart: z.string().optional(),
+    parentId: z.string().optional(),
     dueDate: z.string().optional(),
   })
   .refine((d) => d.category !== "MONTHLY" || !!d.month, {
     message: "Month is required for monthly tasks",
     path: ["month"],
+  })
+  .refine((d) => d.category !== "WEEKLY" || !!d.weekStart, {
+    message: "Week is required for weekly tasks",
+    path: ["weekStart"],
   });
 
 type FormValues = z.infer<typeof schema>;
 
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: 7 }, (_, i) => CURRENT_YEAR - 2 + i);
+const NONE = "__none__";
 
 export function TaskModal({
   open,
@@ -65,6 +73,7 @@ export function TaskModal({
   const isEdit = !!task;
   const create = useCreateTask();
   const update = useUpdateTask();
+  const allTasks = useTaskStore((s) => s.tasks);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -75,6 +84,8 @@ export function TaskModal({
       priority: "MEDIUM",
       year: CURRENT_YEAR,
       month: new Date().getMonth() + 1,
+      weekStart: format(startOfWeek(new Date(), { weekStartsOn: 1 }), "yyyy-MM-dd"),
+      parentId: undefined,
       dueDate: undefined,
     },
   });
@@ -88,6 +99,10 @@ export function TaskModal({
         priority: task?.priority ?? "MEDIUM",
         year: task?.year ?? CURRENT_YEAR,
         month: task?.month ?? new Date().getMonth() + 1,
+        weekStart:
+          task?.weekStart ??
+          format(startOfWeek(new Date(), { weekStartsOn: 1 }), "yyyy-MM-dd"),
+        parentId: task?.parentId,
         dueDate: task?.dueDate,
       });
     }
@@ -95,11 +110,28 @@ export function TaskModal({
 
   const category = form.watch("category");
   const dueDate = form.watch("dueDate");
+  const weekStart = form.watch("weekStart");
+  const year = form.watch("year");
+
+  const parentOptions = useMemo(() => {
+    if (category === "MONTHLY") {
+      return allTasks.filter((t) => t.category === "YEARLY" && t.year === year);
+    }
+    if (category === "WEEKLY") {
+      return allTasks.filter((t) => t.category === "MONTHLY" && t.year === year);
+    }
+    return [];
+  }, [category, allTasks, year]);
 
   const onSubmit = (values: FormValues) => {
     const payload = {
       ...values,
-      month: values.category === "MONTHLY" ? values.month : undefined,
+      month: values.category === "MONTHLY" || values.category === "WEEKLY" ? values.month : undefined,
+      weekStart: values.category === "WEEKLY" ? values.weekStart : undefined,
+      parentId:
+        values.parentId && (values.category === "MONTHLY" || values.category === "WEEKLY")
+          ? values.parentId
+          : undefined,
     };
     if (isEdit && task) {
       update.mutate({ id: task.id, patch: payload });
@@ -111,7 +143,7 @@ export function TaskModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit task" : "Create task"}</DialogTitle>
           <DialogDescription>
@@ -143,8 +175,9 @@ export function TaskModal({
                 <SelectContent>
                   <SelectItem value="YEARLY">Yearly</SelectItem>
                   <SelectItem value="MONTHLY">Monthly</SelectItem>
+                  <SelectItem value="WEEKLY">Weekly</SelectItem>
                   <SelectItem value="DAILY">Daily</SelectItem>
-                  <SelectItem value="MUST_DO_DAILY">Must-Do Daily</SelectItem>
+                  <SelectItem value="MUST_DO_DAILY">Must-Do Daily (recurring)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -169,7 +202,7 @@ export function TaskModal({
             <div className="space-y-1.5">
               <Label>Year</Label>
               <Select
-                value={String(form.watch("year"))}
+                value={String(year)}
                 onValueChange={(v) => form.setValue("year", Number(v))}
               >
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -181,7 +214,7 @@ export function TaskModal({
               </Select>
             </div>
 
-            {category === "MONTHLY" && (
+            {(category === "MONTHLY" || category === "WEEKLY") && (
               <div className="space-y-1.5">
                 <Label>Month</Label>
                 <Select
@@ -202,11 +235,73 @@ export function TaskModal({
             )}
           </div>
 
+          {category === "WEEKLY" && (
+            <div className="space-y-1.5">
+              <Label>Week starting (Mon)</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className={cn("w-full justify-start text-left font-normal", !weekStart && "text-muted-foreground")}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {weekStart ? format(new Date(weekStart), "PPP") : "Pick a week"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    weekStartsOn={1}
+                    selected={weekStart ? new Date(weekStart) : undefined}
+                    onSelect={(d) => {
+                      if (!d) return;
+                      const monday = startOfWeek(d, { weekStartsOn: 1 });
+                      form.setValue("weekStart", format(monday, "yyyy-MM-dd"), { shouldValidate: true });
+                    }}
+                    className={cn("p-3 pointer-events-auto")}
+                  />
+                </PopoverContent>
+              </Popover>
+              {form.formState.errors.weekStart && (
+                <p className="text-xs text-destructive">{form.formState.errors.weekStart.message}</p>
+              )}
+            </div>
+          )}
+
+          {(category === "MONTHLY" || category === "WEEKLY") && (
+            <div className="space-y-1.5">
+              <Label>
+                {category === "MONTHLY" ? "Linked yearly goal (optional)" : "Linked monthly task (optional)"}
+              </Label>
+              <Select
+                value={form.watch("parentId") ?? NONE}
+                onValueChange={(v) => form.setValue("parentId", v === NONE ? undefined : v)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={parentOptions.length === 0 ? "No options available" : "Select parent"} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>None</SelectItem>
+                  {parentOptions.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {parentOptions.length === 0 && (
+                <p className="text-xs text-muted-foreground">
+                  Create a {category === "MONTHLY" ? "yearly" : "monthly"} task first to link it here.
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="space-y-1.5">
-            <Label>Due date</Label>
+            <Label>Due date (optional)</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
+                  type="button"
                   variant="outline"
                   className={cn("w-full justify-start text-left font-normal", !dueDate && "text-muted-foreground")}
                 >
