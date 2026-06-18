@@ -95,6 +95,8 @@ function Dashboard() {
           </ul>
         </CardContent>
       </Card>
+
+      <TaskModal open={open} onOpenChange={setOpen} />
     </div>
   );
 }
