@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { format } from "date-fns";
-import { CheckCircle2, Clock, ListChecks, TrendingUp } from "lucide-react";
+import { CheckCircle2, Clock, ListChecks, Plus, TrendingUp } from "lucide-react";
 
 import { useTaskStore } from "@/store/taskStore";
 import { DashboardCard } from "@/components/dashboard/DashboardCard";
@@ -11,8 +11,10 @@ import {
   MonthlyProgressBar,
 } from "@/components/dashboard/Charts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/tasks/StatusBadge";
 import { PriorityBadge } from "@/components/tasks/PriorityBadge";
+import { TaskModal } from "@/components/tasks/TaskModal";
 import { CATEGORY_LABEL } from "@/types/task";
 
 export const Route = createFileRoute("/")({
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/")({
 function Dashboard() {
   const tasks = useTaskStore((s) => s.tasks);
   const year = useTaskStore((s) => s.selectedYear);
+  const [open, setOpen] = useState(false);
 
   const yearTasks = useMemo(() => tasks.filter((t) => t.year === year), [tasks, year]);
   const total = yearTasks.length;
@@ -44,9 +47,14 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">Overview of your {year} tasks and progress.</p>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:flex sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-bold tracking-tight">Dashboard</h1>
+          <p className="text-sm text-muted-foreground">Overview of your {year} tasks and progress.</p>
+        </div>
+        <Button onClick={() => setOpen(true)} className="shrink-0">
+          <Plus className="mr-1.5 h-4 w-4" /> New task
+        </Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
