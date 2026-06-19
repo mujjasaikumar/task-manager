@@ -58,10 +58,38 @@ function Dashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <DashboardCard title="Total tasks" value={total} icon={ListChecks} accent="from-violet-500/20 to-violet-500/0" />
-        <DashboardCard title="Pending" value={pending} icon={Clock} accent="from-amber-500/20 to-amber-500/0" />
-        <DashboardCard title="Completed" value={completed} icon={CheckCircle2} accent="from-emerald-500/20 to-emerald-500/0" />
-        <DashboardCard title="Completion" value={`${pct}%`} icon={TrendingUp} accent="from-cyan-500/20 to-cyan-500/0" hint={`${completed} of ${total} done`} />
+        <DashboardCard
+          title="Total tasks"
+          value={total}
+          icon={ListChecks}
+          accent="from-violet-500/20 to-violet-500/0"
+          to="/yearly"
+          onClick={() => useTaskStore.getState().setFilters({ status: "ALL" })}
+        />
+        <DashboardCard
+          title="Pending"
+          value={pending}
+          icon={Clock}
+          accent="from-amber-500/20 to-amber-500/0"
+          to="/yearly"
+          onClick={() => useTaskStore.getState().setFilters({ status: "PENDING" })}
+        />
+        <DashboardCard
+          title="Completed"
+          value={completed}
+          icon={CheckCircle2}
+          accent="from-emerald-500/20 to-emerald-500/0"
+          to="/yearly"
+          onClick={() => useTaskStore.getState().setFilters({ status: "COMPLETED" })}
+        />
+        <DashboardCard
+          title="Completion"
+          value={`${pct}%`}
+          icon={TrendingUp}
+          accent="from-cyan-500/20 to-cyan-500/0"
+          hint={`${completed} of ${total} done`}
+          to="/monthly"
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

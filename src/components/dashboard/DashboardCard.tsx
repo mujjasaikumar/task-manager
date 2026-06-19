@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -8,15 +9,24 @@ export function DashboardCard({
   icon: Icon,
   hint,
   accent = "from-primary/15 to-primary/5",
+  to,
+  onClick,
 }: {
   title: string;
   value: string | number;
   icon: LucideIcon;
   hint?: string;
   accent?: string;
+  to?: string;
+  onClick?: () => void;
 }) {
-  return (
-    <Card className="relative overflow-hidden p-5">
+  const inner = (
+    <Card
+      className={cn(
+        "relative overflow-hidden p-5 transition-all",
+        (to || onClick) && "cursor-pointer hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
+      )}
+    >
       <div className={cn("pointer-events-none absolute inset-0 bg-gradient-to-br opacity-60", accent)} />
       <div className="relative flex items-start justify-between">
         <div>
@@ -30,4 +40,20 @@ export function DashboardCard({
       </div>
     </Card>
   );
+
+  if (to) {
+    return (
+      <Link to={to} onClick={onClick} className="block rounded-xl outline-none">
+        {inner}
+      </Link>
+    );
+  }
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className="block w-full rounded-xl text-left outline-none">
+        {inner}
+      </button>
+    );
+  }
+  return inner;
 }
