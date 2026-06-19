@@ -12,10 +12,14 @@ import {
 } from "@/components/dashboard/Charts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { StatusBadge } from "@/components/tasks/StatusBadge";
 import { PriorityBadge } from "@/components/tasks/PriorityBadge";
 import { TaskModal } from "@/components/tasks/TaskModal";
+import { TaskCard } from "@/components/tasks/TaskCard";
+import { EmptyState } from "@/components/common/EmptyState";
 import { CATEGORY_LABEL } from "@/types/task";
+import { Flame } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
