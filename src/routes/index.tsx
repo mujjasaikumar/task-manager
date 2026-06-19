@@ -49,6 +49,24 @@ function Dashboard() {
     [tasks],
   );
 
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const pendingToday = useMemo(
+    () =>
+      tasks.filter(
+        (t) =>
+          t.category !== "MUST_DO_DAILY" &&
+          t.status === "PENDING" &&
+          t.dueDate &&
+          t.dueDate.slice(0, 10) === todayISO,
+      ),
+    [tasks, todayISO],
+  );
+  const habitsToday = useMemo(
+    () => tasks.filter((t) => t.category === "MUST_DO_DAILY"),
+    [tasks],
+  );
+  const toggleHabit = useTaskStore((s) => s.toggleHabitForDate);
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:flex sm:items-center sm:justify-between">
