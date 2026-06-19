@@ -124,6 +124,75 @@ function Dashboard() {
       <MonthlyProgressBar tasks={tasks} year={year} />
 
       <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-base">Pending today</CardTitle>
+          <span className="text-xs text-muted-foreground">
+            {format(new Date(), "EEE, MMM d")}
+          </span>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {habitsToday.length > 0 && (
+            <div>
+              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Habits
+              </p>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {habitsToday.map((h) => {
+                  const done = (h.completions ?? []).includes(todayISO);
+                  return (
+                    <li
+                      key={h.id}
+                      className="flex items-center gap-3 rounded-lg border bg-card p-3"
+                    >
+                      <Checkbox
+                        checked={done}
+                        onCheckedChange={() => toggleHabit(h.id, todayISO)}
+                        aria-label={`Toggle ${h.title}`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={
+                            "truncate text-sm font-medium " +
+                            (done ? "text-muted-foreground line-through" : "")
+                          }
+                        >
+                          {h.title}
+                        </p>
+                      </div>
+                      <Flame
+                        className={
+                          "h-4 w-4 shrink-0 " +
+                          (done ? "text-orange-500" : "text-muted-foreground/40")
+                        }
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          <div>
+            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Tasks due today
+            </p>
+            {pendingToday.length === 0 ? (
+              <EmptyState
+                title="Nothing due today"
+                description="You're all caught up. Enjoy the day or plan ahead."
+              />
+            ) : (
+              <div className="grid gap-3">
+                {pendingToday.map((t) => (
+                  <TaskCard key={t.id} task={t} />
+                ))}
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardHeader><CardTitle className="text-base">Recent tasks</CardTitle></CardHeader>
         <CardContent className="p-0">
           <ul className="divide-y">
