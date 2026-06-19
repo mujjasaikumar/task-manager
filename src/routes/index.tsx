@@ -12,10 +12,14 @@ import {
 } from "@/components/dashboard/Charts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { StatusBadge } from "@/components/tasks/StatusBadge";
 import { PriorityBadge } from "@/components/tasks/PriorityBadge";
 import { TaskModal } from "@/components/tasks/TaskModal";
+import { TaskCard } from "@/components/tasks/TaskCard";
+import { EmptyState } from "@/components/common/EmptyState";
 import { CATEGORY_LABEL } from "@/types/task";
+import { Flame } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -44,6 +48,24 @@ function Dashboard() {
     () => [...tasks].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 6),
     [tasks],
   );
+
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const pendingToday = useMemo(
+    () =>
+      tasks.filter(
+        (t) =>
+          t.category !== "MUST_DO_DAILY" &&
+          t.status === "PENDING" &&
+          t.dueDate &&
+          t.dueDate.slice(0, 10) === todayISO,
+      ),
+    [tasks, todayISO],
+  );
+  const habitsToday = useMemo(
+    () => tasks.filter((t) => t.category === "MUST_DO_DAILY"),
+    [tasks],
+  );
+  const toggleHabit = useTaskStore((s) => s.toggleHabitForDate);
 
   return (
     <div className="space-y-6">
@@ -100,6 +122,75 @@ function Dashboard() {
       </div>
 
       <MonthlyProgressBar tasks={tasks} year={year} />
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-base">Pending today</CardTitle>
+          <span className="text-xs text-muted-foreground">
+            {format(new Date(), "EEE, MMM d")}
+          </span>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {habitsToday.length > 0 && (
+            <div>
+              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Habits
+              </p>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {habitsToday.map((h) => {
+                  const done = (h.completions ?? []).includes(todayISO);
+                  return (
+                    <li
+                      key={h.id}
+                      className="flex items-center gap-3 rounded-lg border bg-card p-3"
+                    >
+                      <Checkbox
+                        checked={done}
+                        onCheckedChange={() => toggleHabit(h.id, todayISO)}
+                        aria-label={`Toggle ${h.title}`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={
+                            "truncate text-sm font-medium " +
+                            (done ? "text-muted-foreground line-through" : "")
+                          }
+                        >
+                          {h.title}
+                        </p>
+                      </div>
+                      <Flame
+                        className={
+                          "h-4 w-4 shrink-0 " +
+                          (done ? "text-orange-500" : "text-muted-foreground/40")
+                        }
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          <div>
+            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Tasks due today
+            </p>
+            {pendingToday.length === 0 ? (
+              <EmptyState
+                title="Nothing due today"
+                description="You're all caught up. Enjoy the day or plan ahead."
+              />
+            ) : (
+              <div className="grid gap-3">
+                {pendingToday.map((t) => (
+                  <TaskCard key={t.id} task={t} />
+                ))}
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader><CardTitle className="text-base">Recent tasks</CardTitle></CardHeader>
