@@ -9,13 +9,14 @@ import { TaskModal } from "@/components/tasks/TaskModal";
 import { useFilteredTasks } from "@/hooks/useFilteredTasks";
 import { EmptyState } from "@/components/common/EmptyState";
 import type { Task } from "@/types/task";
+import { useTasksQuery } from "@/hooks/useTasks";
 
 export const Route = createFileRoute("/weekly")({
   head: () => ({
     meta: [
-      { title: "Weekly Tasks — Momentum" },
+      { title: "Weekly Tasks — Saikumar" },
       { name: "description", content: "Plan tasks by week. Each weekly task can be linked to a monthly goal." },
-      { property: "og:title", content: "Weekly Tasks — Momentum" },
+      { property: "og:title", content: "Weekly Tasks — Saikumar" },
       { property: "og:description", content: "Plan tasks by week. Each weekly task can be linked to a monthly goal." },
     ],
   }),
@@ -23,7 +24,12 @@ export const Route = createFileRoute("/weekly")({
 });
 
 function WeeklyPage() {
-  const tasks = useFilteredTasks({ category: "WEEKLY", applyMonth: false });
+  // const tasks = useFilteredTasks({ category: "WEEKLY", applyMonth: false });
+  const { data: allTasks = [] } = useTasksQuery();
+  const tasks = useFilteredTasks(allTasks, {
+    category: "WEEKLY",
+    applyMonth: false,
+  });
   const [open, setOpen] = useState(false);
 
   const grouped = useMemo(() => {

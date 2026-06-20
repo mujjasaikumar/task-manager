@@ -57,7 +57,8 @@ export function AppHeader() {
           </SelectContent>
         </Select>
 
-        <DateRangePicker />
+        {/* <DateRangePicker /> */} 
+        {/* commented date range picker, can be added later */}
         <ThemeToggle />
       </div>
     </header>

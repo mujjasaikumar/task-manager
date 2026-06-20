@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { CheckCircle2, Clock, ListChecks, Plus, TrendingUp } from "lucide-react";
 
 import { useTaskStore } from "@/store/taskStore";
+import { useToggleHabit } from "@/hooks/useTasks";
 import { DashboardCard } from "@/components/dashboard/DashboardCard";
 import {
   CategoryPie,
@@ -24,9 +25,9 @@ import { Flame } from "lucide-react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dashboard — Momentum" },
+      { title: "Saikumar Tasks" },
       { name: "description", content: "Your productivity overview: tasks, progress, and analytics at a glance." },
-      { property: "og:title", content: "Dashboard — Momentum" },
+      { property: "og:title", content: "Saikumar Tasks" },
       { property: "og:description", content: "Your productivity overview: tasks, progress, and analytics at a glance." },
     ],
   }),
@@ -65,7 +66,7 @@ function Dashboard() {
     () => tasks.filter((t) => t.category === "MUST_DO_DAILY"),
     [tasks],
   );
-  const toggleHabit = useTaskStore((s) => s.toggleHabitForDate);
+  const toggleHabit = useToggleHabit();
 
   return (
     <div className="space-y-6">
@@ -85,7 +86,7 @@ function Dashboard() {
           value={total}
           icon={ListChecks}
           accent="from-violet-500/20 to-violet-500/0"
-          to="/yearly"
+          to=""
           onClick={() => useTaskStore.getState().setFilters({ status: "ALL" })}
         />
         <DashboardCard
@@ -93,7 +94,7 @@ function Dashboard() {
           value={pending}
           icon={Clock}
           accent="from-amber-500/20 to-amber-500/0"
-          to="/yearly"
+          to=""
           onClick={() => useTaskStore.getState().setFilters({ status: "PENDING" })}
         />
         <DashboardCard
@@ -101,7 +102,7 @@ function Dashboard() {
           value={completed}
           icon={CheckCircle2}
           accent="from-emerald-500/20 to-emerald-500/0"
-          to="/yearly"
+          to=""
           onClick={() => useTaskStore.getState().setFilters({ status: "COMPLETED" })}
         />
         <DashboardCard
@@ -110,18 +111,22 @@ function Dashboard() {
           icon={TrendingUp}
           accent="from-cyan-500/20 to-cyan-500/0"
           hint={`${completed} of ${total} done`}
-          to="/monthly"
+          to=""
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <CategoryPie tasks={yearTasks} />
-        <div className="lg:col-span-2">
+        <div className="min-w-0">
+          <CategoryPie tasks={yearTasks} />
+        </div>
+        <div className="min-w-0 lg:col-span-2">
           <CompletionTrendLine tasks={tasks} />
         </div>
       </div>
 
-      <MonthlyProgressBar tasks={tasks} year={year} />
+      <div className="min-w-0">
+        <MonthlyProgressBar tasks={tasks} year={year} />
+      </div>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
@@ -146,7 +151,7 @@ function Dashboard() {
                     >
                       <Checkbox
                         checked={done}
-                        onCheckedChange={() => toggleHabit(h.id, todayISO)}
+                        onCheckedChange={() => toggleHabit.mutate({ id: h.id, dateISO: todayISO })}
                         aria-label={`Toggle ${h.title}`}
                       />
                       <div className="min-w-0 flex-1">

@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { FilterState, Task } from "@/types/task";
-import { sampleTasks } from "@/data/sampleTasks";
 
 interface TaskStore {
   tasks: Task[];
@@ -10,6 +9,7 @@ interface TaskStore {
   searchQuery: string;
   filters: FilterState;
   sidebarCollapsed: boolean;
+  bootstrapped: boolean;
 
   setTasks: (tasks: Task[]) => void;
   addTask: (task: Task) => void;
@@ -24,6 +24,7 @@ interface TaskStore {
   setFilters: (f: Partial<FilterState>) => void;
   resetFilters: () => void;
   setSidebarCollapsed: (v: boolean) => void;
+  setBootstrapped: (v: boolean) => void;
 }
 
 const defaultFilters: FilterState = {
@@ -36,12 +37,13 @@ const defaultFilters: FilterState = {
 export const useTaskStore = create<TaskStore>()(
   persist(
     (set) => ({
-      tasks: sampleTasks,
+      tasks: [],
       selectedYear: new Date().getFullYear(),
       selectedMonth: null,
       searchQuery: "",
       filters: defaultFilters,
       sidebarCollapsed: false,
+      bootstrapped: false,
 
       setTasks: (tasks) => set({ tasks }),
       addTask: (task) => set((s) => ({ tasks: [task, ...s.tasks] })),
@@ -85,11 +87,12 @@ export const useTaskStore = create<TaskStore>()(
       setFilters: (f) => set((s) => ({ filters: { ...s.filters, ...f } })),
       resetFilters: () => set({ filters: defaultFilters }),
       setSidebarCollapsed: (v) => set({ sidebarCollapsed: v }),
+      setBootstrapped: (v) => set({ bootstrapped: v }),
     }),
     {
       name: "task-manager-store",
+      // Persist only UI state — task data is always fetched from the API.
       partialize: (s) => ({
-        tasks: s.tasks,
         selectedYear: s.selectedYear,
         selectedMonth: s.selectedMonth,
         sidebarCollapsed: s.sidebarCollapsed,

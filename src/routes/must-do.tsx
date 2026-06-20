@@ -11,15 +11,15 @@ import { TaskModal } from "@/components/tasks/TaskModal";
 import { ConfirmationDialog } from "@/components/common/ConfirmationDialog";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useTaskStore } from "@/store/taskStore";
-import { useDeleteTask } from "@/hooks/useTasks";
+import { useDeleteTask, useToggleHabit } from "@/hooks/useTasks";
 import type { Task } from "@/types/task";
 
 export const Route = createFileRoute("/must-do")({
   head: () => ({
     meta: [
-      { title: "Must-Do Daily — Momentum" },
+      { title: "Must-Do Daily — Saikumar" },
       { name: "description", content: "Track daily habits, current streaks, and best streaks." },
-      { property: "og:title", content: "Must-Do Daily — Momentum" },
+      { property: "og:title", content: "Must-Do Daily — Saikumar" },
       { property: "og:description", content: "Track daily habits, current streaks, and best streaks." },
     ],
   }),
@@ -55,7 +55,7 @@ function streakInfo(completions: string[] = []) {
 }
 
 function HabitCard({ task }: { task: Task }) {
-  const toggleHabit = useTaskStore((s) => s.toggleHabitForDate);
+  const toggleHabit = useToggleHabit();
   const del = useDeleteTask();
   const [edit, setEdit] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -68,7 +68,7 @@ function HabitCard({ task }: { task: Task }) {
       <div className="flex items-start gap-3">
         <Checkbox
           checked={doneToday}
-          onCheckedChange={() => toggleHabit(task.id, today)}
+          onCheckedChange={() => toggleHabit.mutate({ id: task.id, dateISO: today })}
           className="mt-1"
           aria-label="Toggle today"
         />

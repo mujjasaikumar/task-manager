@@ -1,0 +1,32 @@
+services:
+  task-manager-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: saikumar
+      POSTGRES_PASSWORD: hanTZ123
+      POSTGRES_DB: momentum
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saikumar -d momentum"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  task-manager-api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      task-manager-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://saikumar:hanTZ123@task-manager-db:5432/momentum
+      CORS_ORIGINS: "*"
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:

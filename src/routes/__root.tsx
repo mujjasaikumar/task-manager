@@ -16,6 +16,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layouts/AppSidebar";
 import { AppHeader } from "@/components/layouts/AppHeader";
 import { Toaster } from "@/components/ui/sonner";
+import { TaskBootstrap } from "@/components/common/TaskBootstrap";
 
 function NotFoundComponent() {
   return (
@@ -82,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Momentum — Plan and Track Your Tasks" },
+      { title: "Saikumar — Plan and Track Your Tasks" },
       { name: "description", content: "Plan yearly goals, monthly milestones, daily tasks, and habits in one beautiful dashboard." },
-      { name: "author", content: "Momentum" },
-      { property: "og:title", content: "Momentum — Plan and Track Your Tasks" },
+      { name: "author", content: "Saikumar" },
+      { property: "og:title", content: "Saikumar — Plan and Track Your Tasks" },
       { property: "og:description", content: "Plan yearly goals, monthly milestones, daily tasks, and habits in one beautiful dashboard." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -123,7 +124,9 @@ function RootComponent() {
           <SidebarInset>
             <AppHeader />
             <main className="flex-1 p-4 md:p-6 lg:p-8">
-              <Outlet />
+              <TaskBootstrap>
+                <Outlet />
+              </TaskBootstrap>
             </main>
           </SidebarInset>
         </SidebarProvider>

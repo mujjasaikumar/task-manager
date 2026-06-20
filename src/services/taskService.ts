@@ -3,9 +3,17 @@ import { useTaskStore } from "@/store/taskStore";
 
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "");
 
-const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
+if (!API_URL && typeof window !== "undefined") {
+  // eslint-disable-next-line no-console
+  console.error(
+    "[taskService] VITE_API_URL is not set. Create a .env at the project root with VITE_API_URL=http://localhost:8000 and restart the dev server.",
+  );
+}
 
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
+  if (!API_URL) {
+    throw new Error("VITE_API_URL is not configured. Set it in your .env file.");
+  }
   const res = await fetch(`${API_URL}${path}`, {
     headers: { "Content-Type": "application/json" },
     ...init,
@@ -18,81 +26,55 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-// ---------- API-backed implementation ----------
-const apiService = {
+function normalize(t: Task): Task {
+  // Backend returns ISO date strings (YYYY-MM-DD) for date fields and ISO datetimes for timestamps.
+  return {
+    ...t,
+    completions: t.completions ?? [],
+  };
+}
+
+export const taskService = {
   async getTasks(): Promise<Task[]> {
-    const tasks = await http<Task[]>("/tasks");
-    // keep Zustand in sync so selectors / counts still work
+    const tasks = (await http<Task[]>("/tasks")).map(normalize);
     useTaskStore.getState().setTasks(tasks);
     return tasks;
   },
   async getTaskById(id: string) {
-    return http<Task>(`/tasks/${id}`);
+    return normalize(await http<Task>(`/tasks/${id}`));
   },
-  async createTask(data: Omit<Task, "id" | "createdAt" | "status"> & { status?: Task["status"] }) {
-    const task = await http<Task>("/tasks", { method: "POST", body: JSON.stringify(data) });
+  async createTask(
+    data: Omit<Task, "id" | "createdAt" | "status"> & { status?: Task["status"] },
+  ): Promise<Task> {
+    console.log("CREATE TASK PAYLOAD");
+    console.log(data);
+    const task = normalize(await http<Task>("/tasks", { method: "POST", body: JSON.stringify(data) }));
     useTaskStore.getState().addTask(task);
     return task;
   },
-  async updateTask(id: string, patch: Partial<Task>) {
-    const task = await http<Task>(`/tasks/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
+  async updateTask(id: string, patch: Partial<Task>): Promise<void> {
+    const task = normalize(
+      await http<Task>(`/tasks/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
+    );
     useTaskStore.getState().updateTask(id, task);
   },
-  async deleteTask(id: string) {
+  async deleteTask(id: string): Promise<void> {
     await http<void>(`/tasks/${id}`, { method: "DELETE" });
     useTaskStore.getState().deleteTask(id);
   },
-  async toggleCompletion(id: string) {
-    const task = await http<Task>(`/tasks/${id}/toggle`, { method: "POST" });
+  async toggleCompletion(id: string): Promise<void> {
+    const task = normalize(await http<Task>(`/tasks/${id}/toggle`, { method: "POST" }));
     useTaskStore.getState().updateTask(id, task);
   },
-  async toggleHabitForDate(id: string, dateISO: string) {
-    const task = await http<Task>(`/tasks/${id}/habit-toggle`, {
-      method: "POST",
-      body: JSON.stringify({ date: dateISO }),
-    });
+  async toggleHabitForDate(id: string, dateISO: string): Promise<void> {
+    const task = normalize(
+      await http<Task>(`/tasks/${id}/habit-toggle`, {
+        method: "POST",
+        body: JSON.stringify({ habit_date: dateISO }),
+      }),
+    );
     useTaskStore.getState().updateTask(id, task);
   },
 };
 
-// ---------- Local mock fallback ----------
-const mockService = {
-  async getTasks(): Promise<Task[]> {
-    await delay(150);
-    return useTaskStore.getState().tasks;
-  },
-  async getTaskById(id: string) {
-    await delay();
-    return useTaskStore.getState().tasks.find((t) => t.id === id);
-  },
-  async createTask(data: Omit<Task, "id" | "createdAt" | "status"> & { status?: Task["status"] }) {
-    await delay();
-    const task: Task = {
-      ...data,
-      id: `t_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
-      status: data.status ?? "PENDING",
-      createdAt: new Date().toISOString(),
-    };
-    useTaskStore.getState().addTask(task);
-    return task;
-  },
-  async updateTask(id: string, patch: Partial<Task>) {
-    await delay();
-    useTaskStore.getState().updateTask(id, patch);
-  },
-  async deleteTask(id: string) {
-    await delay();
-    useTaskStore.getState().deleteTask(id);
-  },
-  async toggleCompletion(id: string) {
-    await delay(100);
-    useTaskStore.getState().toggleTaskCompletion(id);
-  },
-  async toggleHabitForDate(id: string, dateISO: string) {
-    await delay(100);
-    useTaskStore.getState().toggleHabitForDate(id, dateISO);
-  },
-};
-
-export const taskService = API_URL ? apiService : mockService;
-export const isUsingApi = Boolean(API_URL);
+export const isApiConfigured = Boolean(API_URL);

@@ -48,7 +48,7 @@ export function AppSidebar() {
             <Sparkles className="h-4 w-4" />
           </div>
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-sm font-semibold">Momentum</p>
+            <p className="truncate text-sm font-semibold">Saikumar</p>
             <p className="truncate text-xs text-muted-foreground">Plan. Track. Win.</p>
           </div>
         </div>

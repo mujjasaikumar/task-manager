@@ -9,13 +9,15 @@ import { useFilteredTasks } from "@/hooks/useFilteredTasks";
 import { MONTHS } from "@/types/task";
 import type { Task } from "@/types/task";
 import { EmptyState } from "@/components/common/EmptyState";
+import { useTasksQuery } from "@/hooks/useTasks";
+
 
 export const Route = createFileRoute("/monthly")({
   head: () => ({
     meta: [
-      { title: "Monthly Tasks — Momentum" },
+      { title: "Monthly Tasks — Saikumar" },
       { name: "description", content: "Plan and review monthly goals, grouped by month." },
-      { property: "og:title", content: "Monthly Tasks — Momentum" },
+      { property: "og:title", content: "Monthly Tasks — Saikumar" },
       { property: "og:description", content: "Plan and review monthly goals, grouped by month." },
     ],
   }),
@@ -23,7 +25,11 @@ export const Route = createFileRoute("/monthly")({
 });
 
 function MonthlyPage() {
-  const tasks = useFilteredTasks({ category: "MONTHLY" });
+  // const tasks = useFilteredTasks({ category: "MONTHLY" });
+  const { data: allTasks = [] } = useTasksQuery();
+  const tasks = useFilteredTasks(allTasks, {
+    category: "MONTHLY",
+  });
   const [open, setOpen] = useState(false);
 
   const grouped = useMemo(() => {

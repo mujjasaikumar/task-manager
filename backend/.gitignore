@@ -1,5 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
-tasks.db
+*.pyo
 .env
+.pytest_cache/
+.mypy_cache/

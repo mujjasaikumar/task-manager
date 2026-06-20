@@ -6,14 +6,22 @@ import { useTaskStore } from "@/store/taskStore";
 
 const KEY = ["tasks"] as const;
 
+/**
+ * Fetches all tasks from the API and seeds the Zustand store.
+ * Components can keep reading `useTaskStore((s) => s.tasks)` — this hook
+ * is the single source of truth for refreshing that cache.
+ */
 export function useTasksQuery() {
-  // Subscribe to the store so the query data tracks Zustand updates.
-  const tasks = useTaskStore((s) => s.tasks);
+  const setBootstrapped = useTaskStore((s) => s.setBootstrapped);
   return useQuery({
-    queryKey: [...KEY, tasks.length, tasks],
-    queryFn: () => taskService.getTasks(),
-    initialData: tasks,
-    staleTime: Infinity,
+    queryKey: KEY,
+    queryFn: async () => {
+      const tasks = await taskService.getTasks();
+      setBootstrapped(true);
+      return tasks;
+    },
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -25,19 +33,20 @@ export function useCreateTask() {
       qc.invalidateQueries({ queryKey: KEY });
       toast.success("Task created");
     },
-    onError: () => toast.error("Failed to create task"),
+    onError: (e: Error) => toast.error(e.message || "Failed to create task"),
   });
 }
 
 export function useUpdateTask() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch: Partial<Task> }) => taskService.updateTask(id, patch),
+    mutationFn: ({ id, patch }: { id: string; patch: Partial<Task> }) =>
+      taskService.updateTask(id, patch),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEY });
       toast.success("Task updated");
     },
-    onError: () => toast.error("Failed to update task"),
+    onError: (e: Error) => toast.error(e.message || "Failed to update task"),
   });
 }
 
@@ -49,7 +58,7 @@ export function useDeleteTask() {
       qc.invalidateQueries({ queryKey: KEY });
       toast.success("Task deleted");
     },
-    onError: () => toast.error("Failed to delete task"),
+    onError: (e: Error) => toast.error(e.message || "Failed to delete task"),
   });
 }
 
@@ -58,5 +67,16 @@ export function useToggleComplete() {
   return useMutation({
     mutationFn: (id: string) => taskService.toggleCompletion(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+    onError: (e: Error) => toast.error(e.message || "Failed to toggle task"),
+  });
+}
+
+export function useToggleHabit() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, dateISO }: { id: string; dateISO: string }) =>
+      taskService.toggleHabitForDate(id, dateISO),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+    onError: (e: Error) => toast.error(e.message || "Failed to toggle habit"),
   });
 }

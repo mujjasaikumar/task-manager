@@ -1,16 +1,29 @@
 import os
-from sqlmodel import SQLModel, Session, create_engine
+from typing import Generator
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./tasks.db")
+from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, echo=False, connect_args=connect_args)
+load_dotenv()
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg://postgres:postgres@localhost:5432/momentum",
+)
 
 
-def init_db() -> None:
-    SQLModel.metadata.create_all(engine)
+class Base(DeclarativeBase):
+    pass
 
 
-def get_session():
-    with Session(engine) as session:
-        yield session
+engine = create_engine(DATABASE_URL, echo=False, pool_pre_ping=True, future=True)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
+
+
+def get_session() -> Generator[Session, None, None]:
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

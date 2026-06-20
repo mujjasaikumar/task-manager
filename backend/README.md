@@ -1,57 +1,61 @@
-# Momentum FastAPI Backend
+# Saikumar Backend — FastAPI + Postgres
 
-A standalone FastAPI service that backs the Momentum task manager frontend.
+Standalone Python service backing the Saikumar frontend.
 
-## Endpoints
+Stack: **FastAPI · SQLAlchemy 2.0 · Alembic · PostgreSQL**.
 
-- `GET  /health`
-- `GET  /tasks?category=&year=&month=&status=`
-- `GET  /tasks/{id}`
-- `POST /tasks`
-- `PATCH /tasks/{id}`
-- `DELETE /tasks/{id}`
-- `POST /tasks/{id}/toggle`            — toggle PENDING ⇄ COMPLETED
-- `POST /tasks/{id}/habit-toggle`      — body `{ "date": "YYYY-MM-DD" }`
+## Quick start (Docker)
 
-Interactive docs: `GET /docs` (Swagger), `GET /redoc`.
+One command brings up Postgres + the API with migrations applied:
 
-## Run locally
+```bash
+cd backend
+docker compose up --build
+```
+
+- API:    http://localhost:8000
+- Swagger: http://localhost:8000/docs  (dropdowns for `category`/`status`/`priority`)
+- Health: http://localhost:8000/health
+
+## Local development (without Docker)
 
 ```bash
 cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+cp .env.example .env   # edit DATABASE_URL if needed
+alembic upgrade head
+uvicorn app.main:app --reload
 ```
 
-Defaults to SQLite at `./tasks.db`. Override with `DATABASE_URL` (e.g. Postgres).
+Requires a running Postgres 14+.
+
+## Migrations (Alembic)
+
+```bash
+# After editing app/models.py:
+alembic revision --autogenerate -m "add my column"
+alembic upgrade head
+
+# Rollback one step:
+alembic downgrade -1
+```
 
 ## Environment variables
 
-| Var            | Default                | Description                                |
-| -------------- | ---------------------- | ------------------------------------------ |
-| `DATABASE_URL` | `sqlite:///./tasks.db` | SQLAlchemy URL. Use Postgres in production. |
-| `CORS_ORIGINS` | `*`                    | Comma-separated origins for the frontend.  |
+| Var | Description |
+|-----|-------------|
+| `DATABASE_URL` | `postgresql+psycopg://user:pass@host:5432/dbname` |
+| `CORS_ORIGINS` | Comma-separated allowed origins (`*` for all) |
 
-## Docker
+## Deploying
 
-```bash
-docker build -t momentum-api ./backend
-docker run -p 8000:8000 -e CORS_ORIGINS="https://your-frontend" momentum-api
-```
+- **Fly.io / Railway / Render**: deploy the `backend/` folder using the included `Dockerfile`. Provision a managed Postgres and set `DATABASE_URL` + `CORS_ORIGINS`. The container runs `alembic upgrade head` on boot.
 
-## Deploy
+## Connecting the frontend
 
-- **Fly.io** — `fly launch` inside `backend/`, then `fly deploy`.
-- **Railway / Render** — point to the `backend/` directory, build with the Dockerfile.
-- For production set `DATABASE_URL` to a managed Postgres and a real `CORS_ORIGINS`.
-
-## Connect the frontend
-
-Set the Vite env var before running / building the frontend:
+Set in the project root `.env`:
 
 ```
-VITE_API_URL=https://your-api.example.com
+VITE_API_URL=http://localhost:8000
 ```
-
-When unset the frontend keeps using the in-browser mock store.

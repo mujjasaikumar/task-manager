@@ -13,14 +13,15 @@ import { TaskModal } from "@/components/tasks/TaskModal";
 import { PriorityBadge } from "@/components/tasks/PriorityBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useTaskStore } from "@/store/taskStore";
+import { useToggleHabit } from "@/hooks/useTasks";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/daily")({
   head: () => ({
     meta: [
-      { title: "Daily Tasks — Momentum" },
+      { title: "Daily Tasks — Saikumar" },
       { name: "description", content: "Custom daily tasks plus recurring habits, organized by date." },
-      { property: "og:title", content: "Daily Tasks — Momentum" },
+      { property: "og:title", content: "Daily Tasks — Saikumar" },
       { property: "og:description", content: "Custom daily tasks plus recurring habits, organized by date." },
     ],
   }),
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/daily")({
 
 function DailyPage() {
   const tasks = useTaskStore((s) => s.tasks);
-  const toggleHabit = useTaskStore((s) => s.toggleHabitForDate);
+  const toggleHabit = useToggleHabit();
   const search = useTaskStore((s) => s.searchQuery);
   const [date, setDate] = useState<Date>(new Date());
   const [open, setOpen] = useState(false);
@@ -99,7 +100,7 @@ function DailyPage() {
                 <Card key={t.id} className="flex flex-row items-center gap-3 p-3">
                   <Checkbox
                     checked={done}
-                    onCheckedChange={() => toggleHabit(t.id, dayKey)}
+                    onCheckedChange={() => toggleHabit.mutate({ id: t.id, dateISO: dayKey })}
                     aria-label={`Toggle ${t.title} for ${dayKey}`}
                   />
                   <div className="min-w-0 flex-1">

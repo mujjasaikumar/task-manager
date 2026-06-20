@@ -10,13 +10,14 @@ import {
 import { TaskList } from "@/components/tasks/TaskList";
 import { TaskModal } from "@/components/tasks/TaskModal";
 import { useFilteredTasks } from "@/hooks/useFilteredTasks";
+import { useTasksQuery } from "@/hooks/useTasks";
 
 export const Route = createFileRoute("/yearly")({
   head: () => ({
     meta: [
-      { title: "Yearly Tasks — Momentum" },
+      { title: "Yearly Tasks — Saikumar" },
       { name: "description", content: "Track your annual goals and yearly milestones." },
-      { property: "og:title", content: "Yearly Tasks — Momentum" },
+      { property: "og:title", content: "Yearly Tasks — Saikumar" },
       { property: "og:description", content: "Track your annual goals and yearly milestones." },
     ],
   }),
@@ -29,7 +30,12 @@ type Filter = "all" | "pending" | "completed";
 const priorityWeight = { HIGH: 0, MEDIUM: 1, LOW: 2 } as const;
 
 function YearlyPage() {
-  const tasks = useFilteredTasks({ category: "YEARLY", applyMonth: false });
+  // const tasks = useFilteredTasks({ category: "YEARLY", applyMonth: false });
+  const { data: allTasks = [] } = useTasksQuery();
+  const tasks = useFilteredTasks(allTasks, {
+    category: "YEARLY",
+    applyMonth: false,
+  });
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("newest");
   const [open, setOpen] = useState(false);

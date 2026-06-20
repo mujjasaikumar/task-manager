@@ -56,7 +56,8 @@ const schema = z
 type FormValues = z.infer<typeof schema>;
 
 const CURRENT_YEAR = new Date().getFullYear();
-const YEARS = Array.from({ length: 7 }, (_, i) => CURRENT_YEAR - 2 + i);
+const CURRENT_MONTH = new Date().getMonth() + 1;
+const YEARS = Array.from({ length: 7 }, (_, i) => CURRENT_YEAR + i);
 const NONE = "__none__";
 
 export function TaskModal({
@@ -83,7 +84,7 @@ export function TaskModal({
       category: defaultCategory ?? "DAILY",
       priority: "MEDIUM",
       year: CURRENT_YEAR,
-      month: new Date().getMonth() + 1,
+      month: CURRENT_MONTH,
       weekStart: format(startOfWeek(new Date(), { weekStartsOn: 1 }), "yyyy-MM-dd"),
       parentId: undefined,
       dueDate: undefined,
@@ -310,10 +311,34 @@ export function TaskModal({
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
+                {/* <Calendar
+                  mode="single"
+                  selected={dueDate ? new Date(dueDate) : undefined}
+                  // onSelect={(d) => form.setValue("dueDate", d?.toISOString())}
+                  onSelect={(d) =>
+                    form.setValue(
+                      "dueDate",
+                      d ? format(d, "yyyy-MM-dd") : undefined
+                    )
+                  }
+                  className={cn("p-3 pointer-events-auto")}
+                /> */}
+
                 <Calendar
                   mode="single"
                   selected={dueDate ? new Date(dueDate) : undefined}
-                  onSelect={(d) => form.setValue("dueDate", d?.toISOString())}
+                  onSelect={(d) =>
+                    form.setValue(
+                      "dueDate",
+                      d ? format(d, "yyyy-MM-dd") : undefined
+                    )
+                  }
+                  disabled={(date) => {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+
+                    return date < today;
+                  }}
                   className={cn("p-3 pointer-events-auto")}
                 />
               </PopoverContent>
