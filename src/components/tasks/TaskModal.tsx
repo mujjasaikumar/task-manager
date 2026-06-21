@@ -104,8 +104,13 @@ export function TaskModal({
           task?.weekStart ??
           format(startOfWeek(new Date(), { weekStartsOn: 1 }), "yyyy-MM-dd"),
         parentId: task?.parentId,
-        dueDate: task?.dueDate,
-      });
+        // dueDate: task?.dueDate,
+        dueDate:
+          task?.dueDate ??
+          (category === "DAILY"
+            ? format(new Date(), "yyyy-MM-dd")
+            : undefined),
+            });
     }
   }, [open, task, defaultCategory, form]);
 
@@ -113,6 +118,18 @@ export function TaskModal({
   const dueDate = form.watch("dueDate");
   const weekStart = form.watch("weekStart");
   const year = form.watch("year");
+
+  // auto select date for DAILY
+  useEffect(() => {
+    if (category === "DAILY" && !form.getValues("dueDate")) {
+      form.setValue(
+        "dueDate",
+        format(new Date(), "yyyy-MM-dd")
+      );
+    } else if (category !== "DAILY") {
+      form.setValue("dueDate", undefined);
+    }
+  }, [category, form]);
 
   const parentOptions = useMemo(() => {
     if (category === "MONTHLY") {
@@ -340,7 +357,7 @@ export function TaskModal({
                     return date < today;
                   }}
                   className={cn("p-3 pointer-events-auto")}
-                />
+                />            
               </PopoverContent>
             </Popover>
           </div>

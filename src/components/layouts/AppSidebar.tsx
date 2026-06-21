@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useTaskStore } from "@/store/taskStore";
 import type { TaskCategory } from "@/types/task";
+import { format } from "date-fns";
 
 type Item = { title: string; url: string; icon: typeof LayoutDashboard; category?: TaskCategory };
 
@@ -37,8 +38,18 @@ export function AppSidebar() {
   const tasks = useTaskStore((s) => s.tasks);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  // const countOf = (cat?: TaskCategory) =>
+  //   cat ? tasks.filter((t) => t.category === cat).length : undefined;
+
+  const today = format(new Date(), "yyyy-MM-dd");
+
   const countOf = (cat?: TaskCategory) =>
-    cat ? tasks.filter((t) => t.category === cat).length : undefined;
+    tasks.filter(
+      (t) =>
+        t.category === cat &&
+        !t.completedAt &&
+        (cat !== "DAILY" || t.dueDate === today)
+    ).length;
 
   return (
     <Sidebar collapsible="icon">
@@ -59,6 +70,11 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => {
+                // if (item.category === "DAILY") {
+                //   const count = countOf(item.category);
+                // } else {
+                //   const count = countOf(item.category);
+                // }
                 const count = countOf(item.category);
                 const active = pathname === item.url;
                 return (

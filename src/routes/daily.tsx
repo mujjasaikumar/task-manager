@@ -47,6 +47,15 @@ function DailyPage() {
     });
   }, [tasks, dayKey, q]);
 
+  const all_tasks = useMemo(() => {
+    return tasks.filter((t) => {
+      if (t.category !== "DAILY") return false;
+      if (!t.dueDate) return false;
+      if (q && !`${t.title} ${t.description ?? ""}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [tasks, q]);
+
   const recurring = useMemo(() => {
     return tasks.filter((t) => {
       if (t.category !== "MUST_DO_DAILY") return false;
@@ -56,7 +65,8 @@ function DailyPage() {
   }, [tasks, q]);
 
   const pending = todays.filter((t) => t.status === "PENDING");
-  const completed = todays.filter((t) => t.status === "COMPLETED");
+  const completed = all_tasks.filter((t) => t.status === "COMPLETED");
+  // const completed = todays.filter((t) => t.status === "COMPLETED");
 
   return (
     <div className="space-y-6">
